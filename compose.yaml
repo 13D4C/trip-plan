@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tripplan
+      POSTGRES_USER: tripplan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tripplan_local}
+    volumes:
+      - trip_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U tripplan -d tripplan"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://tripplan:${POSTGRES_PASSWORD:-tripplan_local}@db/tripplan
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  web:
+    build: .
+    ports:
+      - "${PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  trip_data:

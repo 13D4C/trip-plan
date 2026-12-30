@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      let tripTheme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      try {
+        const saved = localStorage.getItem("tripplan-theme");
+        if (saved === "light" || saved === "dark") tripTheme = saved;
+      } catch {}
+      document.documentElement.dataset.theme = tripTheme;
+      if (tripTheme === "dark") {
+        document.querySelector('meta[name="theme-color"]').content = "#222a36";
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <title>TripPlan · แผนการเดินทาง</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>
